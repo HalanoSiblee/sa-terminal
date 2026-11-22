@@ -4,10 +4,10 @@ namespace {
 
 // Key repeat is time-based now (the old version counted frames, so it depended on FPS).
 constexpr ULONGLONG kRepeatDelayMs = 400;
-constexpr ULONGLONG kRepeatRateMs  = 40;
+constexpr ULONGLONG kRepeatRateMs = 40;
 
-int       g_heldVk     = 0;
-char      g_heldCh     = 0;
+int g_heldVk = 0;
+char g_heldCh = 0;
 ULONGLONG g_nextRepeat = 0;
 
 struct TypeKey { int vk; char ch; };
@@ -58,7 +58,12 @@ void ProcessInput() {
         }
         return;
     }
-    if (KeyCheck::CheckJustDown(VK_TAB)) { CompleteCommand(gInput); return; }
+
+    // Tab = next match, Shift+Tab = previous match
+    if (KeyCheck::CheckJustDown(VK_TAB)) {
+        CompleteCommand(gInput, (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+        return;
+    }
 
     // held-key repeat
     if (g_heldVk) {
