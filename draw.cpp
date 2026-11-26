@@ -119,7 +119,7 @@ void InitFont() {
     if (g_pFont)return;
     IDirect3DDevice9 * device = reinterpret_cast<IDirect3DDevice9 * >(RwD3D9GetCurrentD3DDevice());
     if (!device)return;
-    if (FAILED(D3DXCreateFontA(device, 14, 0, FW_NORMAL, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH | FF_DONTCARE, "Arial", &g_pFont))) {
+    if (FAILED(D3DXCreateFontA(device, 16, 0, FW_NORMAL, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH | FF_DONTCARE, "Arial", &g_pFont))) {
         g_pFont = nullptr;
         return;
     }
@@ -158,7 +158,7 @@ static void DrawLabel(const std::string & s, int x, int y, D3DCOLOR col) {
 
 namespace {
     constexpr size_t kMaxShown = 8;
-    constexpr int kPad = 6, kLine = 16, kGap = 16;
+    constexpr int kPad = 6, kLine = 18, kGap = 16;
     struct PopupLayout {
         unsigned revision = ~0u;
         int selected = -2;
@@ -233,7 +233,7 @@ void DrawOverlay() {
         };
         for (const auto & [color, text] : gHistory) {
             g_pFont->DrawTextA(g_pSprite, text.c_str(), (INT)text.size(), &rect, DT_LEFT | DT_TOP | DT_NOCLIP, color);
-            rect.top += 18;
+            rect.top += 20;
         }
         static std::string prompt, lastIn;
         static bool lastBlink = false, primed = false;

@@ -1,3 +1,5 @@
 *.o
 *.d
 saterminal.SA.asi
+patchnxt
+build/

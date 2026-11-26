@@ -14,7 +14,9 @@ CVehicle * GetPlayerVehicle() {
     return FindPlayerVehicle( -1, false);
 }
 
+static bool gInputHooked = false;
 void SetControlsDisabled(bool disabled) {
+    if (gInputHooked)return;
     CPad::GetPad(0)->DisablePlayerControls = disabled ? 0xFF : 0;
 }
 
@@ -282,4 +284,35 @@ void GfxShutdown() {
     };
     Upload(gOrig, gViaGdi);
     gTouched = false;
+}
+
+namespace {
+    template < class P > void ClearMouseState(P & pad) {
+        if constexpr(requires {
+            std::memset( &pad.NewMouseControllerState, 0, sizeof(pad.NewMouseControllerState));
+        })std::memset( &pad.NewMouseControllerState, 0, sizeof(pad.NewMouseControllerState));
+    }
+    void __cdecl HookUpdatePads() {
+        reinterpret_cast<void(__cdecl * )()>(0x541DD0)();
+        if (!gOpen)return;
+        CPad * pad = CPad::GetPad(0);
+        if (!pad)return;
+        std::memset( &pad->NewState, 0, sizeof(pad->NewState));
+        std::memset( &pad->OldState, 0, sizeof(pad->OldState));
+        ClearMouseState( *pad);
+    }
+}
+
+bool InstallInputHook() {
+    constexpr uintptr_t kTarget = 0x541DD0, kBegin = 0x401000, kEnd = 0x857000;
+    int found = 0;
+    for (uintptr_t a = kBegin; a + 5 <= kEnd; ++a) {
+        if ( *reinterpret_cast<const unsigned char * >(a) != 0xE8)continue;
+        const int rel = *reinterpret_cast<const int * >(a + 1);
+        if ((uintptr_t)(a + 5 + (uintptr_t)(intptr_t)rel) != kTarget)continue;
+        patch::RedirectCall((unsigned int)a, reinterpret_cast<void * >( &HookUpdatePads));
+        ++found;
+    }
+    gInputHooked = found > 0;
+    return gInputHooked;
 }

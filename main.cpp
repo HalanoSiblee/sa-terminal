@@ -5,6 +5,7 @@ static void InitPatches() {
     patch::SetUChar(0x0047EDB9, 15);
     patch::SetUInt(0x0047EDD2, 15);
     InstallWalkHook();
+    InstallInputHook();
 }
 
 static bool GameIsForeground() {

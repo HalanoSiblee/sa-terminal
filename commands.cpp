@@ -4,6 +4,9 @@
 #include <string_view>
 #include <vector>
 #include <algorithm>
+#include <type_traits>
+#include <psapi.h>
+#include <cpuid.h>
 namespace {
     constexpr int kMaxModels = 20000;
     constexpr int kFirstVehicle = 400, kLastVehicle = 611;
@@ -376,565 +379,7 @@ namespace {
             "oldfatwoman", 137
         },
     };
-    struct StatDef {
-        const char *name;
-        int id;
-    };
-    constexpr StatDef kStats[] = {
-        {
-            "fat", 21
-        }, {
-            "stamina", 22
-        }, {
-            "muscle", 23
-        }, {
-            "maxhealth", 24
-        }, {
-            "sexappeal", 25
-        }, {
-            "respect", 68
-        }, {
-            "pistol", 69
-        }, {
-            "silenced", 70
-        }, {
-            "deagle", 71
-        }, {
-            "shotgun", 72
-        }, {
-            "sawnoff", 73
-        }, {
-            "spas12", 74
-        }, {
-            "uzi", 75
-        }, {
-            "mp5", 76
-        }, {
-            "ak47", 77
-        }, {
-            "m4", 78
-        }, {
-            "rifle", 79
-        }, {
-            "appearance", 80
-        }, {
-            "gambling", 81
-        }, {
-            "deaths", 120
-        }, {
-            "kills", 121
-        }, {
-            "busted", 133
-        }, {
-            "days", 134
-        }, {
-            "cheated", 137
-        }, {
-            "driving", 160
-        }, {
-            "photos", 166
-        }, {
-            "flying", 223
-        }, {
-            "lung", 225
-        }, {
-            "bike", 229
-        }, {
-            "cycling", 230
-        }, {
-            "luck", 233
-        }, {
-            "horseshoes", 241
-        }, {
-            "oysters", 243
-        }, {
-            "calories", 245
-        }, {
-            "playtime", 320
-        }, {
-            "packages", 321
-        }, {
-            "tags", 322
-        },
-    };
-    constexpr int kMaxStatId = 342;
-    int ResolveStat(std::string_view s) {
-        if (IsNumber(s)) {
-            int id;
-            return (ParseInt(s, id) && id >= 0 && id <= kMaxStatId) ? id : -1;
-        }
-        const std::string n = Norm(s);
-        for (const auto &d : kStats)if (n == d.name)return d.id;
-        return -1;
-    }
-    bool IsSkillStat(int id) {
-        return (id >= 21 && id <= 25) || (id >= 69 && id <= 81) || id == 160 || id == 223 || id == 225 || id == 229 || id == 230;
-    }
-    struct ClothDef {
-        const char *tex;
-        const char *model;
-    };
-    struct ClothTable {
-        const ClothDef * items;
-        size_t n;
-    };
-    constexpr ClothDef kShirts[] = {
-        {
-            "player_torso", "torso"
-        }, {
-            "vestblack", "vest"
-        }, {
-            "vest", "vest"
-        }, {
-            "tshirt2horiz", "tshirt2"
-        }, {
-            "tshirtwhite", "tshirt"
-        }, {
-            "tshirtilovels", "tshirt"
-        }, {
-            "tshirtblunts", "tshirt"
-        }, {
-            "shirtbplaid", "shirtb"
-        }, {
-            "shirtbcheck", "shirtb"
-        }, {
-            "field", "field"
-        }, {
-            "tshirterisyell", "tshirt"
-        }, {
-            "tshirterisorn", "tshirt"
-        }, {
-            "trackytop2eris", "trackytop1"
-        }, {
-            "bbjackrim", "bbjack"
-        }, {
-            "bballjackrstar", "bbjack"
-        }, {
-            "baskballdrib", "baskball"
-        }, {
-            "baskballrim", "baskball"
-        }, {
-            "sixtyniners", "tshirt"
-        }, {
-            "bandits", "baseball"
-        }, {
-            "tshirtprored", "tshirt"
-        }, {
-            "tshirtproblk", "tshirt"
-        }, {
-            "trackytop1pro", "trackytop1"
-        }, {
-            "hockeytop", "sweat"
-        }, {
-            "bbjersey", "sleevt"
-        }, {
-            "shellsuit", "trackytop1"
-        }, {
-            "tshirtheatwht", "tshirt"
-        }, {
-            "tshirtbobomonk", "tshirt"
-        }, {
-            "tshirtbobored", "tshirt"
-        }, {
-            "tshirtbase5", "tshirt"
-        }, {
-            "tshirtsuburb", "tshirt"
-        }, {
-            "hoodyamerc", "hoodya"
-        }, {
-            "hoodyabase5", "hoodya"
-        }, {
-            "hoodyarockstar", "hoodya"
-        }, {
-            "wcoatblue", "wcoat"
-        }, {
-            "coach", "coach"
-        }, {
-            "coachsemi", "coach"
-        }, {
-            "sweatrstar", "sweat"
-        }, {
-            "hoodyAblue", "hoodyA"
-        }, {
-            "hoodyAblack", "hoodyA"
-        }, {
-            "hoodyAgreen", "hoodyA"
-        }, {
-            "sleevtbrown", "sleevt"
-        }, {
-            "shirtablue", "shirta"
-        }, {
-            "shirtayellow", "shirta"
-        }, {
-            "shirtagrey", "shirta"
-        }, {
-            "shirtbgang", "shirtb"
-        }, {
-            "tshirtzipcrm", "tshirt"
-        }, {
-            "tshirtzipgry", "tshirt"
-        }, {
-            "denimfade", "denim"
-        }, {
-            "bowling", "hawaii"
-        }, {
-            "hoodjackbeige", "hoodjack"
-        }, {
-            "baskballloc", "baskball"
-        }, {
-            "tshirtlocgrey", "tshirt"
-        }, {
-            "tshirtmaddgrey", "tshirt"
-        }, {
-            "tshirtmaddgrn", "tshirt"
-        }, {
-            "suit1grey", "suit1"
-        }, {
-            "suit1blk", "suit1"
-        }, {
-            "leather", "leather"
-        }, {
-            "painter", "painter"
-        }, {
-            "hawaiiwht", "hawaii"
-        }, {
-            "hawaiired", "hawaii"
-        }, {
-            "sportjack", "trackytop1"
-        }, {
-            "suit1red", "suit1"
-        }, {
-            "suit1blue", "suit1"
-        }, {
-            "suit1yellow", "suit1"
-        }, {
-            "suit2grn", "suit2"
-        }, {
-            "tuxedo", "suit2"
-        }, {
-            "suit1gang", "suit1"
-        }, {
-            "letter", "sleevt"
-        },
-    };
-    constexpr ClothDef kHeads[] = {
-        {
-            "player_face", "head"
-        }, {
-            "hairblond", "head"
-        }, {
-            "hairred", "head"
-        }, {
-            "hairblue", "head"
-        }, {
-            "hairgreen", "head"
-        }, {
-            "hairpink", "head"
-        }, {
-            "bald", "head"
-        }, {
-            "baldbeard", "head"
-        }, {
-            "baldtash", "head"
-        }, {
-            "baldgoatee", "head"
-        }, {
-            "highfade", "head"
-        }, {
-            "highafro", "highafro"
-        }, {
-            "wedge", "wedge"
-        }, {
-            "slope", "slope"
-        }, {
-            "jhericurl", "jheri"
-        }, {
-            "cornrows", "cornrows"
-        }, {
-            "cornrowsb", "cornrows"
-        }, {
-            "tramline", "tramline"
-        }, {
-            "groovecut", "groovecut"
-        }, {
-            "mohawk", "mohawk"
-        }, {
-            "mohawkblond", "mohawk"
-        }, {
-            "mohawkpink", "mohawk"
-        }, {
-            "mohawkbeard", "mohawk"
-        }, {
-            "afro", "afro"
-        }, {
-            "afrotash", "afro"
-        }, {
-            "afrobeard", "afro"
-        }, {
-            "afroblond", "afro"
-        }, {
-            "flattop", "flattop"
-        }, {
-            "elvishair", "elvishair"
-        }, {
-            "beard", "head"
-        }, {
-            "tash", "head"
-        }, {
-            "goatee", "head"
-        }, {
-            "afrogoatee", "afro"
-        },
-    };
-    constexpr ClothDef kTrousers[] = {
-        {
-            "player_legs", "legs"
-        }, {
-            "worktrcamogrn", "worktr"
-        }, {
-            "worktrcamogry", "worktr"
-        }, {
-            "worktrgrey", "worktr"
-        }, {
-            "worktrkhaki", "worktr"
-        }, {
-            "tracktr", "tracktr"
-        }, {
-            "tracktreris", "tracktr"
-        }, {
-            "jeansdenim", "jeans"
-        }, {
-            "legsblack", "legs"
-        }, {
-            "legsheart", "legs"
-        }, {
-            "biegetr", "chinosb"
-        }, {
-            "tracktrpro", "tracktr"
-        }, {
-            "tracktrwhstr", "tracktr"
-        }, {
-            "tracktrblue", "tracktr"
-        }, {
-            "tracktrgang", "tracktr"
-        }, {
-            "bbshortwht", "boxingshort"
-        }, {
-            "boxshort", "boxingshort"
-        }, {
-            "bbshortred", "boxingshort"
-        }, {
-            "shellsuittr", "tracktr"
-        }, {
-            "shortsgrey", "shorts"
-        }, {
-            "shortskhaki", "shorts"
-        }, {
-            "chongergrey", "chonger"
-        }, {
-            "chongergang", "chonger"
-        }, {
-            "chongerred", "chonger"
-        }, {
-            "chongerblue", "chonger"
-        }, {
-            "shortsgang", "shorts"
-        }, {
-            "denimsgang", "jeans"
-        }, {
-            "denimsred", "jeans"
-        }, {
-            "chinosbiege", "chinosb"
-        }, {
-            "chinoskhaki", "chinosb"
-        }, {
-            "cutoffchinos", "shorts"
-        }, {
-            "cutoffchinosblue", "shorts"
-        }, {
-            "chinosblack", "chinosb"
-        }, {
-            "chinosblue", "chinosb"
-        }, {
-            "leathertr", "leathertr"
-        }, {
-            "leathertrchaps", "leathertr"
-        }, {
-            "suit1trgrey", "suit1tr"
-        }, {
-            "suit1trblk", "suit1tr"
-        }, {
-            "cutoffdenims", "shorts"
-        }, {
-            "suit1trred", "suit1tr"
-        }, {
-            "suit1trblue", "suit1tr"
-        }, {
-            "suit1tryellow", "suit1tr"
-        }, {
-            "suit1trgreen", "suit1tr"
-        }, {
-            "suit1trblk2", "suit1tr"
-        }, {
-            "suit1trgang", "suit1tr"
-        },
-    };
-    constexpr ClothDef kShoes[] = {
-        {
-            "foot", "feet"
-        }, {
-            "cowboyboot2", "biker"
-        }, {
-            "bask2semi", "bask1"
-        }, {
-            "bask1eris", "bask1"
-        }, {
-            "sneakerbincgang", "sneaker"
-        }, {
-            "sneakerbincblu", "sneaker"
-        }, {
-            "sneakerbincblk", "sneaker"
-        }, {
-            "sandal", "flipflop"
-        }, {
-            "sandalsock", "flipflop"
-        }, {
-            "flipflop", "flipflop"
-        }, {
-            "hitop", "bask1"
-        }, {
-            "convproblk", "conv"
-        }, {
-            "convproblu", "conv"
-        }, {
-            "convprogrn", "conv"
-        }, {
-            "sneakerprored", "sneaker"
-        }, {
-            "sneakerproblu", "sneaker"
-        }, {
-            "sneakerprowht", "sneaker"
-        }, {
-            "bask1prowht", "bask1"
-        }, {
-            "bask1problk", "bask1"
-        }, {
-            "boxingshoe", "biker"
-        }, {
-            "convheatblk", "conv"
-        }, {
-            "convheatred", "conv"
-        }, {
-            "convheatorn", "conv"
-        }, {
-            "sneakerheatwht", "sneaker"
-        }, {
-            "sneakerheatgry", "sneaker"
-        }, {
-            "sneakerheatblk", "sneaker"
-        }, {
-            "bask2heatwht", "bask1"
-        }, {
-            "bask2heatband", "bask1"
-        }, {
-            "timbergrey", "bask1"
-        }, {
-            "timberred", "bask1"
-        }, {
-            "timberfawn", "bask1"
-        }, {
-            "timberhike", "bask1"
-        }, {
-            "cowboyboot", "biker"
-        }, {
-            "biker", "biker"
-        }, {
-            "snakeskin", "biker"
-        }, {
-            "shoedressblk", "shoe"
-        }, {
-            "shoedressbrn", "shoe"
-        }, {
-            "shoespatz", "shoe"
-        },
-    };
-    ClothTable GetClothTable(int type) {
-        switch (type) {
-            case 0:
-                return {
-                    kShirts, std::size(kShirts)
-            };
-            case 1:
-                return {
-                    kHeads, std::size(kHeads)
-            };
-            case 2:
-                return {
-                    kTrousers, std::size(kTrousers)
-            };
-            case 3:
-                return {
-                    kShoes, std::size(kShoes)
-            };
-            default:
-                return {
-                    nullptr, 0
-            };
-        }
-    }
-    struct BodyType {
-        const char *name;
-        int id;
-    };
-    constexpr BodyType kBodyTypes[] = {
-        {
-            "shirt", 0
-        }, {
-            "head", 1
-        }, {
-            "trousers", 2
-        }, {
-            "shoes", 3
-        }, {
-            "lupperarm", 4
-        }, {
-            "llowerarm", 5
-        }, {
-            "rupperarm", 6
-        }, {
-            "rlowerarm", 7
-        }, {
-            "back", 8
-        }, {
-            "lchest", 9
-        }, {
-            "rchest", 10
-        }, {
-            "stomach", 11
-        }, {
-            "lowerback", 12
-        }, {
-            "necklace", 13
-        }, {
-            "watches", 14
-        }, {
-            "glasses", 15
-        }, {
-            "hats", 16
-        }, {
-            "extra", 17
-        },
-    };
-    int ResolveBodyType(std::string_view s) {
-        if (IsNumber(s)) {
-            int id;
-            return (ParseInt(s, id) && id >= 0 && id <= 17) ? id : -1;
-        }
-        const std::string n = Norm(s);
-        if (n == "hair")return 1;
-        for (const auto &d : kBodyTypes)if (n == d.name)return d.id;
-        return -1;
-    }
+    #include "items.hpp"
     struct ActionDef {
         const char *name;
         const char *block;
@@ -1001,7 +446,8 @@ namespace {
             Err(std::string("error: animation '") + a.anim + "' not found in block " + a.block);
             return;
         }
-        Command<Commands::TASK_PLAY_ANIM>(CPools::GetPedRef(p), a.anim, a.block, 4.0f, (int)a.loop, 0, 0, (int)a.freeze, -1);
+        Command<Commands::TASK_PLAY_ANIM>(CPools::GetPedRef(p), a.anim, a.block, 4.0f, 1, 0, 0, 0, -1);
+        Command<Commands::REMOVE_ANIMATION>(a.block);
         gActionActive = true;
         Ok(std::string("action -> ") + a.name + "   (move, or 'action stop', to end)");
     }
@@ -1016,6 +462,69 @@ namespace {
             return;
         }
         self->ProcessAnimGroups();
+    }
+    bool gMuted = false;
+    template < class T > auto & Deref(T & v) {
+        if constexpr(std::is_pointer_v < T > )return *v;
+        else return v;
+    }
+    template < class S, class E > bool InitSpeech(S & sp, E * ent) {
+        if constexpr(requires {
+            sp.Initialise(ent);
+        }) {
+            sp.Initialise(ent);
+            return true;
+        } else return false;
+    }
+    template < class S > bool SetSpeech(S & sp, bool enabled) {
+        bool ok = false;
+        if (enabled) {
+            if constexpr(requires {
+                sp.EnablePedSpeech();
+            }) {
+                sp.EnablePedSpeech();
+                ok = true;
+            }
+            return ok;
+        }
+        if constexpr(requires {
+            sp.StopCurrentSpeech();
+        })sp.StopCurrentSpeech();
+        if constexpr(requires {
+            sp.DisablePedSpeech((short)0);
+        }) {
+            sp.DisablePedSpeech((short)0);
+            ok = true;
+        } else if constexpr(requires {
+            sp.DisablePedSpeech();
+        }) {
+            sp.DisablePedSpeech();
+            ok = true;
+        }
+        return ok;
+    }
+    template < class P > bool SetPedSpeech(P & p, bool enabled) {
+        if constexpr(requires {
+            SetSpeech(Deref(p.m_pedSpeech), enabled);
+        })return SetSpeech(Deref(p.m_pedSpeech), enabled);
+        else if constexpr(requires {
+            SetSpeech(Deref(p.m_pPedSpeech), enabled);
+        })return SetSpeech(Deref(p.m_pPedSpeech), enabled);
+        else return SetSpeech(p, enabled);
+    }
+    template < class P > bool InitPedSpeech(P & p) {
+        if constexpr(requires {
+            InitSpeech(Deref(p.m_pedSpeech), &p);
+        })return InitSpeech(Deref(p.m_pedSpeech), &p);
+        else if constexpr(requires {
+            InitSpeech(Deref(p.m_pPedSpeech), &p);
+        })return InitSpeech(Deref(p.m_pPedSpeech), &p);
+        else return InitSpeech(p, &p);
+    }
+    bool RefreshPlayerVoice(CPlayerPed * p, int) {
+        const bool ok = InitPedSpeech( *p);
+        if (gMuted)SetPedSpeech( *p, false);
+        return ok;
     }
     void CmdChangeMe(const Args & a) {
         int id;
@@ -1036,7 +545,8 @@ namespace {
         if (!p)return;
         if (id == 0) {
             SwapPlayerModel(p, 0);
-            Ok("model -> 0");
+            const bool voiced0 = RefreshPlayerVoice(p, 0);
+            Ok(std::string("model -> 0") + (voiced0 ? " (voice updated)" : ""));
             return;
         }
         CStreaming::RequestModel(id, GAME_REQUIRED);
@@ -1115,6 +625,7 @@ namespace {
         j.weapon = (eWeaponType)id;
         j.ammo = ammo;
         j.nWait = RequestWeaponModels(j.weapon, j.wait);
+        CStreaming::LoadAllRequestedModels(false);
         j.label = "weapon " + std::to_string(id);
         ArmJob(std::move(j), 5000);
         ProcessJobs();
@@ -1137,7 +648,7 @@ namespace {
     }
     void CmdVeh(const Args & a) {
         if (!a.Has(1)) {
-            Usage("veh <id|name> [nitro]");
+            Usage("veh <id|name>");
             return;
         }
         int id = -1;
@@ -1153,25 +664,42 @@ namespace {
             return;
         }
         if (!RequirePlayer(kAllowVehicle))return;
-        bool wantNitro = false;
-        for (size_t i = 2; i <= 4; ++i) {
-            if (a.Has(i) && ToLower(a[i]) == "nitro") {
-                wantNitro = true;
-                break;
-            }
-        }
         CStreaming::RequestModel(id, GAME_REQUIRED);
         Job j;
         j.kind = JobKind::Vehicle;
         j.model = id;
-        j.ammo = wantNitro ? 1 : 0;
         j.label = "vehicle " + std::to_string(id);
         ArmJob(std::move(j), 8000);
         ProcessJobs();
         AnnounceLoading();
     }
+    template < class V > void LoadSceneAt(V pos) {
+        if constexpr(requires {
+            CStreaming::LoadScene(pos);
+        })CStreaming::LoadScene(pos);
+        else if constexpr(requires {
+            CStreaming::LoadScene( &pos);
+        })CStreaming::LoadScene( &pos);
+        if constexpr(requires {
+            CStreaming::LoadSceneCollision(pos);
+        })CStreaming::LoadSceneCollision(pos);
+        else if constexpr(requires {
+            CStreaming::LoadSceneCollision( &pos);
+        })CStreaming::LoadSceneCollision( &pos);
+        CStreaming::LoadAllRequestedModels(false);
+    }
+    template < class E > void ForceOutside(E & e) {
+        if constexpr(requires {
+            e.m_nAreaCode = 0;
+        })e.m_nAreaCode = 0;
+    }
+    template < class G = CGame > void ResetCurrentArea() {
+        if constexpr(requires {
+            G::currArea = 0;
+        })G::currArea = 0;
+    }
     void CmdTp(const Args & a) {
-        float x, y, z;
+        float x, y, z = 0.0f;
         if (!ParseFloat(a[1], x) || !ParseFloat(a[2], y)) {
             Usage("tp <x> <y> [z]");
             return;
@@ -1180,12 +708,15 @@ namespace {
             Err("error: coords outside the map");
             return;
         }
-        if (a.Has(3)) {
-            if (!ParseFloat(a[3], z) || z < -100.0f || z > 1000.0f) {
-                Err("error: invalid z");
-                return;
-            }
-        } else {
+        if (a.Has(3) && (!ParseFloat(a[3], z) || z < -100.0f || z > 1000.0f)) {
+            Err("error: invalid z");
+            return;
+        }
+        CPlayerPed * p = RequirePlayer(kAllowVehicle);
+        if (!p)return;
+        CVehicle * v = GetPlayerVehicle();
+        LoadSceneAt(CVector(x, y, a.Has(3) ? z : 50.0f));
+        if (!a.Has(3)) {
             z = CWorld::FindGroundZForCoord(x, y);
             if (z < 1.0f) {
                 Err("error: no ground at those coordinates (try adding a z value)");
@@ -1193,15 +724,19 @@ namespace {
             }
             z += 1.0f;
         }
-        CPlayerPed * p = RequirePlayer(kAllowVehicle);
-        if (!p)return;
         if (std::fabs(x) < kWorldLimit - 50.0f && std::fabs(y) < kWorldLimit - 50.0f) {
             CWorld::ClearExcitingStuffFromArea(CVector(x, y, z), 10.0f, false);
         }
-        p->Teleport(CVector(x, y, z), false);
-        if (CVehicle * v = GetPlayerVehicle()) {
+        if (v) {
             v->Teleport(CVector(x, y, z), false);
+            v->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+            ForceOutside( *v);
+        } else {
+            p->Teleport(CVector(x, y, z), false);
+            p->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
         }
+        ForceOutside( *p);
+        ResetCurrentArea();
         char buf[64];
         std::snprintf(buf, sizeof(buf), "teleported -> %.1f, %.1f, %.1f", x, y, z);
         Ok(buf);
@@ -1476,92 +1011,6 @@ namespace {
         ReapplyMoveAnims( *p);
         Ok("walkstyle -> " + std::string(def->name) + (gWalkHooked ? " (move to see it)" : "   [!] hook not installed: the game may switch it back (weapon change / standing)"));
     }
-    void CmdStat(const Args & a) {
-        if (!a.Has(1)) {
-            Usage("stat <name|id> [value]   (no value = show it)");
-            return;
-        }
-        const int id = ResolveStat(a[1]);
-        if (id < 0) {
-            Err("error: unknown stat (Tab lists names, ids are 0-342)");
-            return;
-        }
-        if (!a.Has(2)) {
-            char buf[64];
-            std::snprintf(buf, sizeof(buf), "stat %d = %.1f", id, (double)CStats::GetStatValue((unsigned short)id));
-            Ok(buf);
-            return;
-        }
-        float v;
-        if (!ParseFloat(a[2], v) || v < 0.0f) {
-            Err("error: value must be a number >= 0");
-            return;
-        }
-        v = std::min(v, IsSkillStat(id) ? 1000.0f : 99999999.0f);
-        CStats::SetStatValue((unsigned short)id, v);
-        if (CPlayerPed * p = FindPlayerPed(0)) {
-            if (id == 24)p->m_fMaxHealth = v / 5.69f;
-            if ((id == 21 || id == 23 || id == 25) && p->m_nModelIndex == 0)CClothes::RebuildPlayer(p, false);
-        }
-        char buf[64];
-        std::snprintf(buf, sizeof(buf), "stat %d -> %.1f", id, (double)v);
-        Ok(buf);
-    }
-    void CmdBody(const Args & a) {
-        if (!a.Has(2)) {
-            Usage("body <type> <index|off>   or   body <type> <texture> <model>");
-            return;
-        }
-        const int type = ResolveBodyType(a[1]);
-        if (type < 0) {
-            Err("error: unknown body type (Tab lists them, or use 0-17)");
-            return;
-        }
-        CPlayerPed * p = RequirePlayer();
-        if (!p)return;
-        if (p->m_nModelIndex != 0) {
-            Err("error: clothes only work on the CJ model (changeme 0)");
-            return;
-        }
-        const ClothTable t = GetClothTable(type);
-        std::string tex, model;
-        const std::string arg = ToLower(a[2]);
-        if (arg == "off" || arg == "remove") {
-            if (t.n) {
-                tex = t.items[0].tex;
-                model = t.items[0].model;
-            }
-        } else if (a.Has(3)) {
-            for (std::string_view part : {
-                a[2], a[3]
-            })for (char c : part)if (!std::isalnum((unsigned char)c) && c != '_') {
-                Err("error: invalid character in texture/model name");
-                return;
-            }
-            tex = std::string(a[2]);
-            model = std::string(a[3]);
-        } else if (IsNumber(a[2])) {
-            int idx;
-            if (!t.n) {
-                Err("error: no index list for this type yet - use: body <type> <texture> <model>");
-                return;
-            }
-            if (!ParseInt(a[2], idx) || idx < 0 || idx >= (int)t.n) {
-                Err("error: index must be 0-" + std::to_string(t.n - 1));
-                return;
-            }
-            tex = t.items[idx].tex;
-            model = t.items[idx].model;
-        } else {
-            Err("error: expected an index, 'off', or <texture> <model>");
-            return;
-        }
-        const int th = tex.empty() ? 0 : (int)CKeyGen::GetUppercaseKey(tex.c_str());
-        const int mh = model.empty() ? 0 : (int)CKeyGen::GetUppercaseKey(model.c_str());
-        Command<Commands::GIVE_PLAYER_CLOTHES>(CWorld::PlayerInFocus, th, mh, type);
-        Command<Commands::BUILD_PLAYER_MODEL>(CWorld::PlayerInFocus);
-        Ok("body " + std::to_string(type) + " -> " + (tex.empty() ? std::string("removed") : tex + " / " + model));
-    }
     void CmdXyz(const Args & ) {
         CPlayerPed * p = RequirePlayer(kAllowVehicle | kAllowDead);
         if (!p)return;
@@ -1590,11 +1039,10 @@ namespace {
             Usage("action <name|stop>");
             return;
         }
-        CPlayerPed * p = FindPlayerPed(0);
-        if (!p)return;
         std::string name = ToLower(a[1]);
         if (name == "stop") {
-            p->m_pIntelligence->m_TaskMgr.SetTask(nullptr, 0, false);
+            if (CPlayerPed * sp = FindPlayerPed(0))Command<Commands::CLEAR_CHAR_TASKS>(CPools::GetPedRef(sp));
+            gActionActive = false;
             Ok("action stopped");
             return;
         }
@@ -1607,59 +1055,174 @@ namespace {
             Err("unknown action — run 'action' with no args to list");
             return;
         }
-        int blockIdx = CAnimManager::GetAnimationBlockIndex(def->block);
-        if (blockIdx < 0) {
-            Err(std::string("unknown anim block: ") + def->block);
+        if (!RequirePlayer())return;
+        Command<Commands::REQUEST_ANIMATION>(def->block);
+        Job j;
+        j.kind = JobKind::Action;
+        j.ammo = (int)(def - kActions);
+        j.label = std::string("animation block ") + def->block;
+        ArmJob(std::move(j), 5000);
+        ProcessJobs();
+        AnnounceLoading();
+    }
+    void CmdMute(const Args & ) {
+        CPlayerPed * p = FindPlayerPed(0);
+        if (!p) {
+            Err("error: player not found");
             return;
         }
-        CAnimBlendStaticAssociation * assoc = CAnimManager::GetAnimAssociation(blockIdx, def->anim);
-        if (!assoc) {
-            std::string path = std::string("anim/") + def->block + ".ifp";
-            RwStream * s = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, path.c_str());
-            if (!s) {
-                Err(std::string("cannot open ") + path);
-                return;
-            }
-            CAnimManager::LoadAnimFile(s, true, nullptr);
-            RwStreamClose(s, nullptr);
-            assoc = CAnimManager::GetAnimAssociation(blockIdx, def->anim);
-            if (!assoc) {
-                Err(std::string("anim '") + def->anim + "' not in " + def->block);
-                return;
-            }
+        const bool wantMuted = !gMuted;
+        if (!SetPedSpeech( *p, !wantMuted)) {
+            Err("error: ped speech API not available in this SDK build");
+            return;
         }
-        CAnimManager::BlendAnimation(p->m_pRwClump, blockIdx, assoc->m_nAnimId, 4.0f);
-        CStreaming::SetModelIsDeletable(25575 + blockIdx);
-        Ok(std::string("action: ") + def->name);
+        gMuted = wantMuted;
+        Ok(std::string("player muted: ") + (gMuted ? "ON" : "OFF"));
     }
-    template < class G > bool SetFrameLimit(G & g, int v) {
+    template < class W > int GetWeaponAmmo(const W & w) {
         if constexpr(requires {
-            g.frameLimit = (unsigned)v;
-        }) {
-            g.frameLimit = (unsigned)v;
-            return true;
-        } else return false;
+            w.m_nTotalAmmo;
+        })return (int)w.m_nTotalAmmo;
+        else if constexpr(requires {
+            w.m_nAmmoTotal;
+        })return (int)w.m_nAmmoTotal;
+        else return 1;
     }
-    void CmdFps(const Args & a) {
-        if (!a.Has(1)) {
-            gShowFps = !gShowFps;
-            Ok(std::string("fps counter: ") + (gShowFps ? "ON" : "OFF"));
+    void CmdDrop(const Args & ) {
+        CPlayerPed * p = RequirePlayer();
+        if (!p)return;
+        const int slot = GetActiveWeaponSlot( *p);
+        if (slot < 0 || slot >= 13) {
+            Err("error: no weapon selected");
             return;
         }
-        int v;
-        if (!ParseInt(a[1], v)) {
-            Usage("fps [limit 20-240]   (no argument = toggle counter)");
+        const int type = (int)p->m_aWeapons[slot].m_eWeaponType;
+        if (type == (int)WEAPONTYPE_UNARMED) {
+            Err("error: nothing in hand to drop");
             return;
         }
-        if (v < 20 || v > 240) {
-            Err("error: limit must be 20-240");
+        const int ammo = std::max(GetWeaponAmmo(p->m_aWeapons[slot]), 1);
+        CWeaponInfo * wi = CWeaponInfo::GetWeaponInfo((eWeaponType)type);
+        if (!wi || !HasModelInfo(wi->m_nModelId)) {
+            Err("error: this weapon can't be dropped");
             return;
         }
-        if (!SetFrameLimit(RsGlobal, v)) {
-            Err("error: frame limit not available in this SDK build");
-            return;
+        const int model = wi->m_nModelId;
+        const float h = p->m_fHeadingCurrent;
+        const CVector pos = p->GetPosition();
+        const float x = pos.x - std::sin(h) * 1.6f, y = pos.y + std::cos(h) * 1.6f, z = pos.z - 0.6f;
+        Command<Commands::REMOVE_WEAPON_FROM_CHAR>(CPools::GetPedRef(p), type);
+        int handle = -1;
+        Command<Commands::CREATE_PICKUP_WITH_AMMO>(model, 3, ammo, x, y, z, &handle);
+        std::string nm = std::to_string(type);
+        for (const auto &w : kWeapons)if (w.id == type) {
+            nm = w.name;
+            break;
         }
-        Ok("frame limit -> " + std::to_string(v) + " (needs the Frame Limiter option ON; SA physics expects ~25-30)");
+        Ok("dropped " + nm + " (ammo " + std::to_string(ammo) + ")");
+    }
+    ULONGLONG FtToU(const FILETIME & f) {
+        return ((ULONGLONG)f.dwHighDateTime << 32) | f.dwLowDateTime;
+    }
+    std::string HMS(ULONGLONG sec) {
+        char b[32];
+        std::snprintf(b, sizeof(b), "%02u:%02u:%02u", (unsigned)(sec / 3600), (unsigned)((sec / 60) % 60), (unsigned)(sec % 60));
+        return b;
+    }
+    std::string CpuBrand() {
+        unsigned int r[12] = {
+            0
+        };
+        unsigned int a, b, c, d;
+        if (!__get_cpuid(0x80000000u, &a, &b, &c, &d) || a < 0x80000004u)return "unknown CPU";
+        for (unsigned i = 0; i < 3; ++i)__get_cpuid(0x80000002u + i, &r[i * 4], &r[i * 4 + 1], &r[i * 4 + 2], &r[i * 4 + 3]);
+        std::string s(reinterpret_cast<const char * >(r), strnlen(reinterpret_cast<const char * >(r), 48));
+        std::string out;
+        for (char ch : s) {
+            if (ch == ' ' && (out.empty() || out.back() == ' '))continue;
+            out.push_back(ch);
+        }
+        while (!out.empty() && out.back() == ' ')out.pop_back();
+        return out.empty() ? std::string("unknown CPU") : out;
+    }
+    template < class P > std::string PoolStr(const char *name, P * pool) {
+        if constexpr(requires {
+            pool->GetNoOfUsedSpaces();
+            pool->GetSize();
+        }) {
+            if (!pool)return std::string(name) + " n/a";
+            char b[64];
+            std::snprintf(b, sizeof(b), "%s %d/%d", name, (int)pool->GetNoOfUsedSpaces(), (int)pool->GetSize());
+            return b;
+        } else return std::string(name) + " n/a";
+    }
+    template < class S = CStreaming > std::string StreamMemStr() {
+        if constexpr(requires {
+            S::ms_memoryUsed;
+            S::ms_memoryAvailable;
+        }) {
+            char b[64];
+            std::snprintf(b, sizeof(b), "   mem %u / %u MB", (unsigned)(S::ms_memoryUsed >> 20), (unsigned)(S::ms_memoryAvailable >> 20));
+            return b;
+        } else return "";
+    }
+    void CmdGtaFetch(const Args & ) {
+        gKeepOpen = true;
+        SYSTEM_INFO si;
+        GetSystemInfo( &si);
+        const unsigned threads = si.dwNumberOfProcessors ? si.dwNumberOfProcessors : 1;
+        MEMORYSTATUSEX ms {
+        };
+        ms.dwLength = sizeof(ms);
+        GlobalMemoryStatusEx( &ms);
+        PROCESS_MEMORY_COUNTERS_EX pmc {
+        };
+        pmc.cb = sizeof(pmc);
+        GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS * >( &pmc), sizeof(pmc));
+        FILETIME ftCreate, ftExit, ftKernel, ftUser, ftNow;
+        GetProcessTimes(GetCurrentProcess(), &ftCreate, &ftExit, &ftKernel, &ftUser);
+        GetSystemTimeAsFileTime( &ftNow);
+        const ULONGLONG proc = FtToU(ftKernel) + FtToU(ftUser), now = FtToU(ftNow), start = FtToU(ftCreate);
+        const double avg = now > start ? 100.0 * (double)proc / (double)(now - start) / threads : 0.0;
+        static ULONGLONG prevProc = 0, prevNow = 0;
+        double since = avg;
+        if (prevNow && now > prevNow)since = 100.0 * (double)(proc - prevProc) / (double)(now - prevNow) / threads;
+        prevProc = proc;
+        prevNow = now;
+        const ULONGLONG upSec = now > start ? (now - start) / 10000000ULL : 0;
+        int total = 0, veh = 0, ped = 0;
+        for (int i = 0; i < kMaxModels; ++i) {
+            CBaseModelInfo * mi = CModelInfo::ms_modelInfoPtrs[i];
+            if (!mi || CStreaming::ms_aInfoForModel[i].m_nLoadState != LOADSTATE_LOADED)continue;
+            ++total;
+            const auto t = mi->GetModelType();
+            if (t == eModelInfoType::MODEL_INFO_VEHICLE)++veh;
+            else if (t == eModelInfoType::MODEL_INFO_PED)++ped;
+        }
+        int txd = 0, col = 0, ipl = 0, ifp = 0;
+        for (int i = 20000; i < 26230; ++i) {
+            if (CStreaming::ms_aInfoForModel[i].m_nLoadState != LOADSTATE_LOADED)continue;
+            if (i < 25000)++txd;
+            else if (i < 25255)++col;
+            else if (i < 25511)++ipl;
+            else if (i >= 25575 && i < 25755)++ifp;
+        }
+        const auto ver = plugin::GetGameVersion();
+        const char *vs = ver == GAME_10US_COMPACT ? "1.0 US (compact)" : ver == GAME_10US_HOODLUM ? "1.0 US (HOODLUM)" : "unsupported exe";
+        char b[200];
+        std::snprintf(b, sizeof(b), "gtafetch   GTA:SA %s   %dx%d   in-game %02d:%02d   running %s", vs, (int)RsGlobal.maximumWidth, (int)RsGlobal.maximumHeight, (int)CClock::ms_nGameClockHours, (int)CClock::ms_nGameClockMinutes, HMS(upSec).c_str());
+        AddToHistory(b, kColGreen);
+        std::snprintf(b, sizeof(b), "CPU: %s (%u threads)   game: %.1f%% avg, %.1f%% since last fetch", CpuBrand().c_str(), threads, avg, since);
+        AddToHistory(b);
+        std::snprintf(b, sizeof(b), "RAM: %llu / %llu MB (%lu%%)   game: %.0f MB working set, %.0f MB private", (unsigned long long)((ms.ullTotalPhys - ms.ullAvailPhys) >> 20), (unsigned long long)(ms.ullTotalPhys >> 20), (unsigned long)ms.dwMemoryLoad, (double)pmc.WorkingSetSize / 1048576.0, (double)pmc.PrivateUsage / 1048576.0);
+        AddToHistory(b);
+        std::snprintf(b, sizeof(b), "Address space: %.2f / %.2f GB used (32-bit process)", (double)(ms.ullTotalVirtual - ms.ullAvailVirtual) / 1073741824.0, (double)ms.ullTotalVirtual / 1073741824.0);
+        AddToHistory(b);
+        std::snprintf(b, sizeof(b), "Models loaded: %d   vehicles %d   peds %d   other %d", total, veh, ped, total - veh - ped);
+        AddToHistory(b);
+        std::snprintf(b, sizeof(b), "Streaming: TXD %d   COL %d   IPL %d   IFP %d%s", txd, col, ipl, ifp, StreamMemStr().c_str());
+        AddToHistory(b);
+        AddToHistory(PoolStr("peds", CPools::ms_pPedPool) + "   " + PoolStr("vehicles", CPools::ms_pVehiclePool) + "   " + PoolStr("objects", CPools::ms_pObjectPool) + "   " + PoolStr("buildings", CPools::ms_pBuildingPool));
     }
     void ReportGfx(bool ok, const std::string & okMsg) {
         if (ok)Ok(okMsg);
@@ -1736,18 +1299,20 @@ namespace {
         RsGlobal.quit = true;
     }
     void CmdClear(const Args & ) {
+        gKeepOpen = true;
         gHistory.clear();
     }
     void CmdHelp(const Args & ) {
+        gKeepOpen = true;
         AddToHistory("--- COMMANDS (type a command + space for options, Tab completes) ---", kColGreen);
-        AddToHistory("changeme / skin / weapon / veh / tp", kColGreen);
+        AddToHistory("changeme / skin / weapon / veh / vmod / tp", kColGreen);
         AddToHistory("weather / door / hp / armor / money", kColGreen);
         AddToHistory("lock / engine / light / vcol", kColGreen);
         AddToHistory("gamespeed / time / star / fightstyle", kColGreen);
         AddToHistory("pim / vim / db / walkstyle (ws)", kColGreen);
-        AddToHistory("fps / brightness / gamma / hue / saturation / gfxreset", kColGreen);
-        AddToHistory("stat / body / xyz / action", kColGreen);
-        AddToHistory("clear / exit", kColGreen);
+        AddToHistory("brightness / gamma / hue / saturation / gfxreset", kColGreen);
+        AddToHistory("stat / body / xyz / action / drop", kColGreen);
+        AddToHistory("mute / gtafetch / clear / exit", kColGreen);
     }
     using Handler = void( * )(const Args & );
     struct Cmd {
@@ -1766,7 +1331,9 @@ namespace {
         }, {
             "wep", CmdWeapon, "<id|name> [ammo]", true
         }, {
-            "veh", CmdVeh, "<id|name> [nitro]"
+            "veh", CmdVeh, "<id|name>"
+        }, {
+            "vmod", CmdVmod, "<nitro|wheels|hydraulics|stereo|add|remove> [arg]"
         }, {
             "tp", CmdTp, "<x> <y> [z]"
         }, {
@@ -1806,8 +1373,6 @@ namespace {
         }, {
             "fightstyle", CmdFightStyle, "<4-16>"
         }, {
-            "fps", CmdFps, "[limit 20-240]   (no arg = toggle counter)"
-        }, {
             "brightness", CmdBrightness, "<10-200>   (100 = default)"
         }, {
             "gamma", CmdGamma, "<0.4-2.5>   (1.0 = default)"
@@ -1825,6 +1390,12 @@ namespace {
             "xyz", CmdXyz, ""
         }, {
             "action", CmdAction, "<name | stop>"
+        }, {
+            "mute", CmdMute, "   (toggle player voice)"
+        }, {
+            "drop", CmdDrop, "   (drop current weapon)"
+        }, {
+            "gtafetch", CmdGtaFetch, "   (system + game info)"
         }, {
             "clear", CmdClear, ""
         }, {
@@ -1906,13 +1477,6 @@ namespace {
                     });
                 }
                 r.completable = true;
-            } else {
-                r.regionStart = sp + 1 + lastSp + 1;
-                const std::string pre = ToLower(rest.substr(lastSp + 1));
-                if (std::string_view("nitro").starts_with(pre))r.items.push_back( {
-                    "nitro", "add nitro"
-                });
-                r.completable = true;
             }
         } else if (cmd->fn == CmdWalkStyle) {
             if (rest.find(' ') == std::string::npos) {
@@ -1992,6 +1556,32 @@ namespace {
                 if (std::string_view("stop").starts_with(pre))r.items.push_back( {
                     "stop", "end the animation"
                 });
+                r.completable = true;
+            }
+        } else if (cmd->fn == CmdVmod) {
+            const size_t sp2 = rest.find(' ');
+            if (sp2 == std::string::npos) {
+                const std::string pre = Norm(rest);
+                for (const auto &d : kVmodSubs)if (std::string_view(d.name).starts_with(pre))r.items.push_back( {
+                    d.name, d.desc
+                });
+                r.completable = true;
+            } else if (rest.find(' ', sp2 + 1) == std::string::npos) {
+                const std::string sub = Norm(rest.substr(0, sp2));
+                const std::string pre = Norm(rest.substr(sp2 + 1));
+                r.regionStart = sp + 1 + sp2 + 1;
+                if (sub == "wheels" || sub == "wheel") {
+                    for (const auto &w : kWheelMods)if (std::string_view(w.name).starts_with(pre))r.items.push_back( {
+                        w.name, "id " + std::to_string(w.id)
+                    });
+                } else if (sub == "nitro") {
+                    for (const auto &n : kNitroMods)if (std::string_view(n.name).starts_with(pre))r.items.push_back( {
+                        n.name, std::string("x") + n.name
+                    });
+                    if (std::string_view("off").starts_with(pre))r.items.push_back( {
+                        "off", "remove nitro"
+                    });
+                }
                 r.completable = true;
             }
         } else if (cmd->fn == CmdHue) {
@@ -2078,6 +1668,29 @@ bool CompleteCommand(std::string & input, bool reverse) {
     return true;
 }
 
+bool ScrollSuggestions(std::string & input, int delta) {
+    if (input.empty())return false;
+    const bool cycling = !gTab.lastOut.empty() && input == gTab.lastOut;
+    const std::string src = cycling ? gTab.base : input;
+    SuggestResult r;
+    BuildSuggestions(src, r);
+    if (!r.completable || r.items.empty())return false;
+    if (r.items.size() == 1)return CompleteCommand(input, false);
+    const int n = (int)r.items.size();
+    const int cur = cycling ? gTab.cycle : -1;
+    const int from = cur >= 0 ? cur : (delta > 0 ? -1 : n);
+    const int next = std::clamp(from + delta, 0, n - 1);
+    if (next == cur)return false;
+    const std::string out = src.substr(0, r.regionStart) + r.items[next].text + " ";
+    if (out == input)return false;
+    gTab.base = src;
+    gTab.lastOut = out;
+    gTab.cycle = next;
+    input = out;
+    return true;
+}
+
+bool gKeepOpen = false;
 bool gJobActive = false;
 void ProcessJobs() {
     if (!gJobActive)return;
@@ -2122,7 +1735,7 @@ void ProcessJobs() {
         case JobKind::Ped:
             SwapPlayerModel(p, done.model);
             CStreaming::SetModelIsDeletable(done.model);
-            Ok("model -> " + std::to_string(done.model));
+            Ok("model -> " + std::to_string(done.model) + (RefreshPlayerVoice(p, done.model) ? " (voice updated)" : ""));
             break;
         case JobKind::Skin:
             SwapPlayerModel(p, done.model);
@@ -2135,7 +1748,6 @@ void ProcessJobs() {
             break;
         case JobKind::Vehicle:
             CCheat::VehicleCheat(done.model);
-            if (done.ammo)if (CVehicle * v = GetPlayerVehicle())v->AddVehicleUpgrade(1010);
             Ok("spawned " + std::to_string(done.model));
             break;
         case JobKind::Action:
