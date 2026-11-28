@@ -2,9 +2,9 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="95.486359mm"
-   height="99.274361mm"
-   viewBox="0 0 338.33749 351.75955"
+   width="95.503998mm"
+   height="85.003052mm"
+   viewBox="0 0 338.39999 301.19192"
    id="svg6201"
    version="1.1"
    xmlns="http://www.w3.org/2000/svg"
@@ -379,13 +379,14 @@
     </g>
     <text
        xml:space="preserve"
-       style="line-height:0%;font-family:'BigBlueTermPlus Nerd Font Mono';-inkscape-font-specification:'BigBlueTermPlus Nerd Font Mono';text-align:center;letter-spacing:0.9375px;word-spacing:0.9375px;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:1.875;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
-       x="382.24521"
-       y="661.37891"
-       id="text1"><tspan
+       style="line-height:0%;font-family:'BigBlueTermPlus Nerd Font Mono';-inkscape-font-specification:'BigBlueTermPlus Nerd Font Mono';text-align:center;letter-spacing:0.786639px;word-spacing:0.786639px;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#ffffff;stroke:#000000;stroke-width:1.57328;stroke-linejoin:round"
+       x="450.38016"
+       y="557.47131"
+       id="text1"
+       transform="scale(1.0449992,0.95693853)"><tspan
          id="tspan1"
-         style="font-size:93.75px;line-height:1.25;fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:1.875;stroke-dasharray:none;stroke-opacity:1"
-         x="382.71396"
-         y="661.37891">&gt;_</tspan></text>
+         style="font-size:78.6639px;line-height:1.25;stroke-width:1.57328"
+         x="450.77347"
+         y="557.47131">&gt;_</tspan></text>
   </g>
 </svg>
