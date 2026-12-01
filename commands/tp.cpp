@@ -50,7 +50,7 @@ namespace {
         const bool hasZ = !wp && a.Has(3);
         if (wp) {
             if (!WaypointXY(FrontEndMenuManager, CRadar::ms_RadarTrace, x, y)) {
-                Err("error: no map waypoint set (or the waypoint API wasn't found in this SDK build)");
+                Err("error: no map waypoint set");
                 return;
             }
         } else if (!ParseFloat(a[1], x) || !ParseFloat(a[2], y)) {

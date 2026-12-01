@@ -38,7 +38,7 @@ namespace {
         } else {
             level = LevelOf(w);
             if (level < 0) {
-                Err("error: can't read the current level in this SDK build, use: star lock <0-6>");
+                Err("error: can't read the current level, use: star lock <0-6>");
                 return;
             }
         }
