@@ -63,3 +63,4 @@ press Backtick ``` ` ``` to toggle the terminal
 - weapondata
 - weather
 - xyz
+- savegame

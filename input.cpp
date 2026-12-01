@@ -26,6 +26,13 @@ namespace {
         }, {
             VK_OEM_PLUS, '+'
         },
+        {
+            VK_DECIMAL, '.'
+        }, {
+            VK_SUBTRACT, '-'
+        }, {
+            VK_ADD, '+'
+        },
     };
     bool GameHasFocus() {
         DWORD pid = 0;
@@ -129,5 +136,6 @@ void ProcessInput() {
     if (TryKey(VK_BACK, 0))return;
     for (int c = 'A'; c <= 'Z'; ++c)if (TryKey(c, (char)std::tolower(c)))return;
     for (int c = '0'; c <= '9'; ++c)if (TryKey(c, (char)c))return;
+    for (int n = 0; n <= 9; ++n)if (TryKey(VK_NUMPAD0 + n, (char)('0' + n)))return;
     for (const auto &k : kExtraKeys)if (TryKey(k.vk, k.ch))return;
 }
